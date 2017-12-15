@@ -8,7 +8,7 @@ Permission is granted to copy and distribute modified versions of this manual un
 
 Permission is granted to copy and distribute translations of this manual into another language, under the above conditions for modified versions.
 
-* Overview: Preliminary information.
+* [Overview](#1-preliminary-information): Preliminary information.
 * Samples: Samples using bbe.
 * Invoking bbe: How to run bbe.
 * bbe programs: How bbe works.
