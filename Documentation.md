@@ -42,13 +42,16 @@ Every 526'th byte (inserted newline in previous example) is removed from the fil
 Same effect as has command dos2unix.
 
 Next: bbe programs, Previous: Samples, Up: Top
+
 ## 3 How to run bbe
+
 bbe accepts several commands to operate on blocks. Commands are executed in the same order as they appear in command line or in a script file. Order is significant, because the changes made to current byte by previous commands are seen by next commands.
 
-Invocation: Program invocation
-Block: Block definition
-Commands: bbe commands
-Limits: Limitations
+* Invocation: Program invocation
+* Block: Block definition
+* Commands: bbe commands
+* Limits: Limitations
+
 Next: Block, Up: Invoking bbe
 
 ### 3.1 Program invocation
