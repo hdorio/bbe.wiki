@@ -34,11 +34,13 @@ Task here is to extract BCD coded numbers from the file /tmp/bdata and write the
 
 A newline is added after every 525'th byte of the file /tmp/data. Data with newlines is written to /tmp/data_with_nl. 
 
-`bbe -b ":526" -e "d 525 1" -o /tmp/data /tmp/data_with_nl'
+`bbe -b ":526" -e "d 525 1" -o /tmp/data /tmp/data_with_nl`
 Every 526'th byte (inserted newline in previous example) is removed from the file /tmp/data_with_nl. Data without newlines is written to /tmp/data. 
 
-`bbe -e "s/\x0d\x0a/\x0a/"'
+`bbe -e "s/\x0d\x0a/\x0a/"`
+
 Same effect as has command dos2unix.
+
 Next: bbe programs, Previous: Samples, Up: Top
 ## 3 How to run bbe
 bbe accepts several commands to operate on blocks. Commands are executed in the same order as they appear in command line or in a script file. Order is significant, because the changes made to current byte by previous commands are seen by next commands.
@@ -130,6 +132,7 @@ Decimal values
 Octal values 
 x456a, x167 or xffde
 Hexadecimal values
+
 Next: Limits, Previous: Block, Up: Invoking bbe
 
 ### 3.3 bbe commands
@@ -204,22 +207,23 @@ format can contain several codes, values are then separated by hyphen.
 r n string
 Replace bytes with string starting at the byte number n of the block. 
 s/search/replace/
-All occurences of search are replaced by replace. replace can be empty. Separator / can be replaced by any character not present in search or replace. 
+All occurences of search are replaced by replace. replace can be empty. Separator `/` can be replaced by any character not present in search or replace. 
 w file
 Contents of blocks are written to file file. Note: Data inserted by commands A, I, > and < are written to file file and j and l commands have no effect on w-commands. Zero size files are not preserved.
 Filename can contain format string %B or %nB, these format strings are replace by current block number (starting from one), causing every block to have it's own file. In %nB, the n is field width in range 0-99. If n has a leading zero, then the block numbers will be left padded with zeroes. 
 y/source/dest/
-Translate bytes in source to the corresponding bytes in dest. source and dest must have equal length. Separator / can be replaced by any character not present in source or dest. 
-& c
+Translate bytes in source to the corresponding bytes in dest. source and dest must have equal length. Separator `/` can be replaced by any character not present in source or dest. 
+`& c`
 Performs binary and with c on block contents. 
-| c
+`| c`
 Performs binary or with c on block contents. 
-^ c
+`^ c`
 Performs exclusive or with c on block contents. 
-~
+`~`
 Performs binary negation on block contents. 
-x
+`x`
 Exchange the contents of nibbles (half an octet) of bytes.
+
 Previous: Commands, Up: Invoking bbe
 
 ### 3.4 Limitations
@@ -234,7 +238,7 @@ Next: Problems, Previous: Invoking bbe, Up: Top
 
 ## 4 How bbe works
 
-bbe scans the input stream just once, so the last block may differ from the block definition, because bbe doesn't 'peek' the end of the input stream. Last block may be shorter than defined, e.g. if block is defined as `/string/:128' and if the end of input stream is found before 128'th byte of the last block is reached, the last block remains shorter.
+bbe scans the input stream just once, so the last block may differ from the block definition, because bbe doesn't 'peek' the end of the input stream. Last block may be shorter than defined, e.g. if block is defined as `/string/:128` and if the end of input stream is found before 128'th byte of the last block is reached, the last block remains shorter.
 
 Basic execution cycle:
 Start of the block is searched. If found, data before block is written to output stream (unless -s is defined) and step 2 is executed.
@@ -243,19 +247,21 @@ The block is scanned byte by byte and all byte commands (lower case letters) are
 When end of the block is reached the end of the block commands (A and <) are executed.
 Next block is searched, data between the blocks, if not suppressed with -s, is written to output stream.
 Few examples:
-`echo "The quick brown fox jumps over a lazy dog" | bbe -b "/The/:21" -e "j 4" -e "s/ /X/"'
+`echo "The quick brown fox jumps over a lazy dog" | bbe -b "/The/:21" -e "j 4" -e "s/ /X/"`
 Output is
           The quickXbrownXfoxXjumps over a lazy dog
      
 The only block in this is
-
+```
           The quick brown fox j
+```
      
 All spaces in the block are converted to X's, before conversion first 4 bytes are skipped.
 
 
-`echo "The quick brown fox jumps over a lazy dog" | bbe -b ":/ /" -e "J 1" -e "A \x0a"'
+`echo "The quick brown fox jumps over a lazy dog" | bbe -b ":/ /" -e "J 1" -e "A \x0a"`
 Output is:
+```
           The quick
           brown
           fox
@@ -264,62 +270,69 @@ Output is:
           a
           lazy
           dog
+```
           
      
 All blocks end at space, a newline character is inserted after every block except the first block.
 
 
-`echo "The quick brown fox jumps over a lazy dog" | bbe -e "r 4 fast\x20" -e "s/f/c/"'
+`echo "The quick brown fox jumps over a lazy dog" | bbe -e "r 4 fast\x20" -e "s/f/c/"`
 Output is:
+```
           The cast  brown cox jumps over a lazy dog
+```
      
 Also the f in fast is converted to c.
 
 
-`echo "1234567890" | bbe -b ":1" -e "L 9" -e "A -"'
+`echo "1234567890" | bbe -b ":1" -e "L 9" -e "A -"`
 Output is
           1-2-3-4-5-6-7-8-9-0
      
 Hyphen is inserted after every 1 byte long block,but not after 9'th block.
 
 
-`bbe -s -b "/First line/:/Last line/" /tmp/text'
-Print lines between sentences `First line' and `Last line'.
+`bbe -s -b "/First line/:/Last line/" /tmp/text`
+Print lines between sentences `First line` and `Last line`.
 
-`bbe -s -b "%<a %:%</a>%" -e "s/\x0a/ /" -e "A \n" ./index.html'
+`bbe -s -b "%<a %:%</a>%" -e "s/\x0a/ /" -e "A \n" ./index.html`
 Extract all links from ./index.html. To get one link per line, all newlines are converted to spaces and newline is added after every link.
 
-`bbe -b "/\x5f\x28\x02/:10" -s -e "F d" -e "p h" -e "A \n" ./bindata'
+`bbe -b "/\x5f\x28\x02/:10" -s -e "F d" -e "p h" -e "A \n" ./bindata`
 10 bytes long sequences starting with values x5f x28 and x02 are printed as hex values. Also the file offset is printed before each sequence and new line is added after every sequence. Example output:
+```
           52688:x5f x28 x02 x32 x36 x5f x81 x64 x01 x93
           68898:x5f x28 x02 x39 x46 x5f x81 x64 x41 x05
           69194:x5f x28 x02 x42 x36 x5f x81 x64 x41 x05
+```
      
 
 
 
-`bbe -b "/Linux/:5" -s -e "N;D;A \x0a" /bin/* | uniq'
+`bbe -b "/Linux/:5" -s -e "N;D;A \x0a" /bin/* | uniq`
 Print the file names of those programs in /bin directory which contains word `Linux'. Example output:
+```
           /bin/loadkeys:
           /bin/mkbimage:
           /bin/ps:
           /bin/uname:
+```
      
 
 
 
-`bbe -b "/\x5f\x81\x18\x06/:10" -s -e "B d;d 0 4;c BCD ASC;A \n" ./bindata'
+`bbe -b "/\x5f\x81\x18\x06/:10" -s -e "B d;d 0 4;c BCD ASC;A \n" ./bindata`
 Print BCD numbers and their block numbers in ascii format. Numbers start with sequence x5f x81 x18 x06. The start sequence is not printed.
 
-`bbe -b "/\x5f/:2" -e "j 1;& \xf0" -o newdata bindata'
+`bbe -b "/\x5f/:2" -e "j 1;& \xf0" -o newdata bindata`
 The least significant nybble of bytes after x5f is cleared.
 
-`bbe -b "/\xff\xd8\xff/:/\xff\xd9/" -s -e "w pic%02B.jpg" -o /dev/null manual.pdf'
+`bbe -b "/\xff\xd8\xff/:/\xff\xd9/" -s -e "w pic%02B.jpg" -o /dev/null manual.pdf`
 Extract jpg-images from pdf-file to separate jpg-files (assuming that the jpg start/stop sequences does not appear in other context than jpg-images). Files will be named as pic01.jpg, pic02.jpg, pic03.jpg,... 
 
-`bbe -b "_<body>_:_</body>_" -s -o temp nicebody.html'
-`bbe -b "_<body>_:_</body>_" -e "D;< temp" -o tmpindex.html index.html'
-`mv tmpindex.html index.html'
+`bbe -b "_<body>_:_</body>_" -s -o temp nicebody.html`
+`bbe -b "_<body>_:_</body>_" -e "D;< temp" -o tmpindex.html index.html`
+`mv tmpindex.html index.html`
 The body part of the html-document index.html is replaced by the body of the document nicebody.html.
 Previous: bbe programs, Up: Top
 
