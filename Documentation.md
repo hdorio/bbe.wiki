@@ -277,6 +277,7 @@ All blocks end at space, a newline character is inserted after every block excep
 
 
 `echo "The quick brown fox jumps over a lazy dog" | bbe -e "r 4 fast\x20" -e "s/f/c/"`
+
 Output is:
 ```
           The cast  brown cox jumps over a lazy dog
@@ -286,8 +287,11 @@ Also the f in fast is converted to c.
 
 
 `echo "1234567890" | bbe -b ":1" -e "L 9" -e "A -"`
+
 Output is
+```
           1-2-3-4-5-6-7-8-9-0
+```
      
 Hyphen is inserted after every 1 byte long block,but not after 9'th block.
 
